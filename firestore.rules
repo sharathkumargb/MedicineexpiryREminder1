@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A signed-in user can access only their own medicine subcollection.
+    match /users/{userId}/medicines/{medicineId} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    // Deny all other document access unless you add a specific rule.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
